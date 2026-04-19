@@ -39,6 +39,10 @@ blueprint:
 
 mode: restart
 
+variables:
+  helper_timer_entity: !input helper_timer
+  default_duration_value: !input default_duration
+
 fields:
   duration:
     description: Optional override duration
@@ -88,7 +92,8 @@ sequence:
           entity_id: !input helper_timer
         data:
           duration: >
-            {{ duration if duration is defined else
-               (states[(!input helper_timer)].attributes.duration
-                if states[(!input helper_timer)].attributes.duration
-                else (!input default_duration)) }}
+            {% if duration is defined and duration %}
+              {{ duration }}
+            {% else %}
+              {{ state_attr(helper_timer_entity, 'duration') or default_duration_value }}
+            {% endif %}
