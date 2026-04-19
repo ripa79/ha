@@ -1,0 +1,46 @@
+blueprint:
+  name: Spa Override Handler
+  domain: automation
+  input:
+    helper_timer:
+      name: Timer
+      selector:
+        entity:
+          domain: timer
+
+    target_automation:
+      name: Automation to re-enable
+      selector:
+        entity:
+          domain: automation
+
+    spa_switch:
+      name: Spa heater switch
+      selector:
+        entity:
+          domain: switch
+
+    helper_boolean:
+      name: Helper boolean
+      selector:
+        entity:
+          domain: input_boolean
+
+trigger:
+  - platform: event
+    event_type: timer.finished
+    event_data:
+      entity_id: !input helper_timer
+
+action:
+  - service: automation.turn_on
+    target:
+      entity_id: !input target_automation
+
+  - service: switch.turn_off
+    target:
+      entity_id: !input spa_switch
+
+  - service: input_boolean.turn_off
+    target:
+      entity_id: !input helper_boolean
